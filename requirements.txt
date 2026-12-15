@@ -1,0 +1,10 @@
+fastapi==0.168.1
+uvicorn[standard]==0.56.0
+psycopg[binary]==3.3.9
+numpy==2.5.5
+pandas==3.1.2
+lightgbm==4.7.0
+pydantic==2.14.4
+anthropic==2.21.0
+httpx==0.29.0
+pytest==9.2.0

@@ -1,0 +1,64 @@
+name: offercopy
+
+x-app: &app
+  build: .
+  image: multi-tenant-offer-uplift-and-llm-copy:local
+  environment: &env
+    LML_DATABASE_URL: postgresql://lml:lml@db:5432/lml
+    LML_WORLD: ${LML_WORLD:-full}
+    LML_TOKEN_SECRET: ${LML_TOKEN_SECRET:-dev-token-secret-change-me}
+    LML_COPY_PROVIDER: ${LML_COPY_PROVIDER:-fake}
+    LML_JUDGE_PROVIDER: ${LML_JUDGE_PROVIDER:-fake}
+    LML_PROMPT_VERSION: ${LML_PROMPT_VERSION:-copy-v3}
+    LML_EXPORT_DIR: /app/exports
+    LML_LGBM_THREADS: "4"
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  volumes:
+    - exports:/app/exports
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: lml
+      POSTGRES_PASSWORD: lml
+      POSTGRES_DB: lml
+    ports: ["${LML_DB_PORT:-5612}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lml -d lml"]
+      interval: 3s
+      retries: 40
+
+  # Seeds the synthetic platform and replays it week by week through the same pipeline steps, calibrates the
+  # judge, then stays up so the weekly steps and evaluation jobs can be run with `docker compose exec worker`.
+  worker:
+    <<: *app
+    command: >
+      sh -c "python -m loyaltyml.cli seed --if-empty &&
+             python -m loyaltyml.cli calibrate-judge --rubric v1 > /dev/null &&
+             python -m loyaltyml.cli calibrate-judge > /dev/null &&
+             python -m loyaltyml.cli readout > /dev/null &&
+             touch /tmp/ready && sleep infinity"
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 10s
+      start_period: 1800s
+      retries: 3
+
+  api:
+    <<: *app
+    command: uvicorn loyaltyml.api:app --host 0.0.0.0 --port 8000
+    ports: ["${LML_API_PORT:-8330}:8000"]
+    depends_on:
+      worker: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/health"]
+      interval: 3s
+      retries: 40
+
+volumes:
+  pgdata:
+  exports:
