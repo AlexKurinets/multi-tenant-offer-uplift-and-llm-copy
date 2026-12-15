@@ -2,7 +2,7 @@
 
 Four criteria can be automated once the judge agrees with marketers (Cohen's kappa >= 0.6): on_voice,
 offer_clarity, one_cta, no_pressure. "would_send" is scored too, so its agreement is measured, but it stays
-with people unless it clears the same bar. Rubric v1 asked for on-voice holistically; v2 splits it into
+with people unless it clears the same bar. Rubric v1 asked for on-voice as one overall question; v2 splits it into
 concrete sub-checks. The fake judge reproduces both, including v1's habit of rewarding longer copy.
 """
 from __future__ import annotations
@@ -94,7 +94,7 @@ class FakeJudge:
         raise ValueError(criterion)
 
     def compare(self, first: dict, second: dict, offer: dict, voice: dict) -> str:
-        """Holistic preference. Like the production judge before the fix, it leans toward whatever it read first
+        """Overall preference. Like the production judge before the fix, it leans toward whatever it read first
         when the two are close."""
         def s(c: dict) -> int:
             return sum(self.score(c, offer, voice, k).passed for k in CRITERIA)
@@ -130,7 +130,7 @@ VERDICT_SCHEMA = {"type": "object", "properties": {"passed": {"type": "boolean"}
 
 
 class AnthropicJudge:
-    """One request per criterion, so a long holistic answer cannot blur the criteria together."""
+    """One request per criterion, so a long overall answer cannot blur the criteria together."""
 
     def __init__(self, model: str, client=None):
         import anthropic

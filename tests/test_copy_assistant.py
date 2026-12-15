@@ -30,7 +30,7 @@ def test_calibration_automates_four_criteria_and_keeps_would_send_human(seeded, 
     assert cal["would_send"]["kappa"] < 0.6 and not cal["would_send"]["automated"]
 
 
-def test_holistic_v1_rubric_does_not_calibrate_on_voice(conn):
+def test_overall_v1_rubric_does_not_calibrate_on_voice(conn):
     r = conn.execute("""SELECT kappa FROM judge_calibrations WHERE rubric_version = 'v1' AND criterion = 'on_voice'
                         ORDER BY id DESC LIMIT 1""").fetchone()
     assert r["kappa"] < 0.6
