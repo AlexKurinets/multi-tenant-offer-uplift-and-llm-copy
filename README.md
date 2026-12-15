@@ -117,7 +117,7 @@ With the deterministic stand-in model, latency is milliseconds and cost per draf
 ## Running it
 
 ```bash
-docker compose up -d --build --wait     # the full world takes about 15 minutes to replay; LML_WORLD=small about 4
+docker compose up -d --build --wait     # the full world takes about 8 minutes to replay; LML_WORLD=small about 2
 ```
 
 Host ports default to 5612 and 8330; override with `LML_DB_PORT` and `LML_API_PORT`. Then:
@@ -165,7 +165,7 @@ docker run -d --name lml-testdb -e POSTGRES_USER=lml -e POSTGRES_PASSWORD=lml -e
 TEST_DATABASE_URL=postgresql://lml:lml@localhost:5613/lml_test python -m pytest -q
 ```
 
-92 tests against a real Postgres. The session seeds the small world and replays it through the pipeline once (about three minutes), then checks: arm shares and persistence, exploration logging and propensities, budgets, the gate rule, point-in-time features, exports, row-level security on every tenant table (reads, writes, updates, the ground-truth and platform tables), retrieval scoping, the doubly robust estimator against known answers, CUPED and the bootstrap, each deterministic check, retry and flagging, cross-brand alerts, judge calibration and the pairwise rule, the golden-set gate, the API with tokens, and the live providers' request shape.
+92 tests against a real Postgres. The session seeds the small world and replays it through the pipeline once (about two minutes in a Linux container), then checks: arm shares and persistence, exploration logging and propensities, budgets, the gate rule, point-in-time features, exports, row-level security on every tenant table (reads, writes, updates, the ground-truth and platform tables), retrieval scoping, the doubly robust estimator against known answers, CUPED and the bootstrap, each deterministic check, retry and flagging, cross-brand alerts, judge calibration and the pairwise rule, the golden-set gate, the API with tokens, and the live providers' request shape.
 
 ## Layout
 
